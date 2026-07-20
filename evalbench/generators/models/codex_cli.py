@@ -1,4 +1,4 @@
-from .agent_cli import AgentCliGenerator
+from .agent_cli import AgentCliGenerator, process_timeout
 from .tool_naming import canonical_tool_name
 import subprocess
 import os
@@ -715,6 +715,7 @@ class CodexCliGenerator(AgentCliGenerator):
 
     def _execute_cli_command(
         self, command: list[str], env: dict[str, str] | None = None, cwd: str | None = None,
+        timeout: float | int | None = None,
     ) -> tuple[subprocess.CompletedProcess, dict[str, int]]:
         """Runs the Codex CLI with line-streamed stdout so we can stamp the
         wall-clock time at which each NDJSON event arrives.
@@ -732,6 +733,7 @@ class CodexCliGenerator(AgentCliGenerator):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 bufsize=1,  # line-buffered so events arrive as Codex flushes them
+                start_new_session=True,
             )
         except FileNotFoundError:
             return subprocess.CompletedProcess(
@@ -758,22 +760,30 @@ class CodexCliGenerator(AgentCliGenerator):
         started_at_ms: dict[str, float] = {}
         tool_durations: dict[str, int] = {}
 
-        try:
-            for line in proc.stdout:
-                arrival_ms = time.monotonic() * 1000
-                stdout_lines.append(line)
-                self._stamp_tool_event(
-                    line, arrival_ms, started_at_ms, tool_durations,
-                )
-        except Exception as e:
-            logging.warning(f"stdout stream read failed: {e}")
+        with process_timeout(proc, timeout) as is_timed_out:
+            try:
+                for line in proc.stdout:
+                    arrival_ms = time.monotonic() * 1000
+                    stdout_lines.append(line)
+                    self._stamp_tool_event(
+                        line, arrival_ms, started_at_ms, tool_durations,
+                    )
+            except Exception as e:
+                logging.warning(f"stdout stream read failed: {e}")
 
         proc.wait()
         stderr_thread.join(timeout=5)
 
+        stderr_str = "".join(stderr_chunks)
+        if is_timed_out():
+            stderr_str = (stderr_str + "\n" if stderr_str else "") + f"Error: Command timed out after {timeout} seconds."
+            proc_returncode = 124
+        else:
+            proc_returncode = proc.returncode
+
         completed = subprocess.CompletedProcess(
-            command, proc.returncode,
-            "".join(stdout_lines), "".join(stderr_chunks),
+            command, proc_returncode,
+            "".join(stdout_lines), stderr_str,
         )
         return completed, tool_durations
 
