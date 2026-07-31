@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.15.0](https://github.com/GoogleCloudPlatform/evalbench/compare/v1.14.0...v1.15.0) (2026-07-31)
+
+
+### Features
+
+* add Dataset Quality tab with automated precompute caching & UI support ([#531](https://github.com/GoogleCloudPlatform/evalbench/issues/531)) ([0e1d2d4](https://github.com/GoogleCloudPlatform/evalbench/commit/0e1d2d47b6c6897b8b31a507e48a0d2993a6d54e))
+* add dataset-quality scoring framework for CUJ datasets ([#508](https://github.com/GoogleCloudPlatform/evalbench/issues/508)) ([6a81e49](https://github.com/GoogleCloudPlatform/evalbench/commit/6a81e491d2cf3361ef55ece81768f811a9dad76b))
+
+
+### Bug Fixes
+
+* **analyzer:** aggregate binary_rubric_scorer results by matching comparator prefix ([3ba7800](https://github.com/GoogleCloudPlatform/evalbench/commit/3ba7800de023998bc2722bac121f4f01a9144665))
+* **analyzer:** aggregate binary_rubric_scorer results by matching comparator prefix ([10c3e45](https://github.com/GoogleCloudPlatform/evalbench/commit/10c3e45edc8fcd35474a1954d06eacf6150c81be))
+* **deps:** pin mcp&gt;=1.8,&lt;2 ([b1ecd5b](https://github.com/GoogleCloudPlatform/evalbench/commit/b1ecd5b68a7c851641cc31f6681e12c813a0df8a))
+* **deps:** pin mcp&gt;=1.8,&lt;2 ([4d93311](https://github.com/GoogleCloudPlatform/evalbench/commit/4d93311d0d3990007834ebc428074d6274f07f4b))
+* **mcp:** correct skip warning to name both httpUrl and url ([c36dfb4](https://github.com/GoogleCloudPlatform/evalbench/commit/c36dfb4da3f5e6c5388926a342e7540311b6bd05))
+
 ## [1.14.0](https://github.com/GoogleCloudPlatform/evalbench/compare/v1.13.0...v1.14.0) (2026-07-25)
 
 
